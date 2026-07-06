@@ -1,0 +1,38 @@
+services:
+  mysqldb:
+    image: mysql
+    restart: always
+    environment:
+       MYSQL_USER: 'bts'
+       MYSQL_PASSWORD: '1234'
+       MYSQL_ROOT_PASSWORD: '1234'
+       MYSQL_DATABASE: 'atom'
+      #  한글처리
+       TZ: 'Asia/Seoul'
+       LANG: 'C.UTF-8'
+       VITE_API_URL: http://backend-service-name:4000
+#호스트의 init.sql 파일을 컨테이너의 /docker-entrypoint-initdb.d/init.sql 으로 바인드 마운트해, 
+#컨테이너가 처음 실행될 때 해당 SQL을 자동 실행하도록 설정
+#/docker-entrypoint-initdb.d/init.sql" : 컨테이너 내부에서 DB 이미지가 초기화 단계에 실행하도록 지정하는 경로
+    volumes: 
+      - "./init.sql:/docker-entrypoint-initdb.d/init.sql"
+    ports:
+      - "3313:3306"
+
+#backend 
+  backend-service-name:
+    build: ./board_back_2606
+    container_name: spring-backend
+    ports:
+      - "8080:8080"
+    depends_on:
+      - mysqldb
+
+#frontend 
+  frontend:
+    build: ./board_front_2606
+    container_name: react-frontend
+    ports:
+      - "4000:4000"
+    depends_on:
+      - backend-service-name
